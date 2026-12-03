@@ -1,0 +1,358 @@
+<title>SAT Grand Prix</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Atkinson+Hyperlegible+Next:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a whole-class game run from the teacher's projector, every student a kart
+   IDEA a kart-racing broadcast: the circuit on top, the race control desk below with one answer pad per student
+   PICTURE the oval circuit with every student's kart, initials on each, banana item boxes every 5 spaces
+   COLOUR race blue ground, white cartoon panels with ink outlines, banana yellow, curb red, grass green
+   TYPE Bungee display + Atkinson Hyperlegible Next for math text
+   LAYOUT laptop: track 2/3 + standings 1/3, then question + student answer pads; phone: stacked in that order */
+:root{color-scheme:light;--bg:#1f6fff;--ink:#15131f;--paper:#fff;--soft:#eef3ff;--ban:#ffd23f;--red:#ff3b4e;--ok:#14a85a;--bad:#e8344a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1360px;margin:0 auto}
+header{padding-block:14px 12px;color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+h1{font:400 clamp(28px,4vw,46px)/1.05 Bungee,Impact,sans-serif;margin:0;text-shadow:4px 4px 0 var(--ink)}
+h1 span{color:var(--ban)}
+.meta{font-weight:800}
+.hbtns{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);font-weight:800;padding:8px 14px;min-height:44px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s}
+button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--ban);outline-offset:2px}
+.go{background:var(--ban)}
+.big{font-size:18px;padding:12px;width:100%}
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink)}
+h2{font:400 20px/1.15 Bungee,Impact,sans-serif;margin:0}
+.race{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.quiz{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+@media(min-width:960px){.race{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}.quiz{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.track{overflow:hidden;display:flex}
+.fig{position:relative;flex:1;min-height:clamp(260px,38vw,460px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stand{padding:14px;display:flex;flex-direction:column;gap:8px;max-height:clamp(320px,38vw,470px)}
+.stand .list{overflow-y:auto;padding-right:4px;flex:1}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:7px 9px;border-radius:12px;background:var(--soft);margin-bottom:6px}
+.badge{min-width:32px;height:32px;padding:0 4px;border-radius:16px;display:grid;place-items:center;color:#fff;font:400 13px Bungee,sans-serif;border:2.5px solid var(--ink);grid-row:span 2}
+.row .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{font-weight:700;font-size:13px;white-space:nowrap;color:#3b3f55}
+.bar{height:8px;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;transition:width .6s}
+.acts{display:flex;gap:6px}
+.acts button{padding:2px 8px;min-height:32px;font-size:13px;box-shadow:2px 2px 0 var(--ink);border-width:2px}
+.toast{font-weight:800;font-size:14px;min-height:21px;color:#3b3f55}
+.qcard{padding:clamp(16px,2.4vw,28px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-weight:800;font-size:14px;background:var(--soft);white-space:nowrap}
+.chip.d1{background:#c9f5d9}.chip.d2{background:#ffe9a6}.chip.d3{background:#ffc4cb}
+.timer{margin-left:auto;font:400 18px Bungee,sans-serif;min-height:38px;padding:4px 12px;box-shadow:2px 2px 0 var(--ink)}
+.timer.low{background:var(--red);color:#fff}
+.qtext{font-size:clamp(20px,2.1vw,26px);font-weight:700;line-height:1.4;margin:4px 0 16px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr))}
+.opt{display:flex;gap:12px;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:10px 14px;font-size:19px;font-weight:700;background:#fff}
+.opt b{font:400 18px Bungee,sans-serif;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:9px;background:var(--ban);border:2px solid var(--ink)}
+.opt.right{background:#c9f5d9;border-color:var(--ok)}
+.opt.right b{background:var(--ok);color:#fff}
+.opt.dim{opacity:.45}
+.opt em{margin-left:auto;font-style:normal;font-size:14px;color:#3b3f55;white-space:nowrap}
+.why{margin-top:16px;padding:12px 14px;border-left:6px solid var(--ok);background:#effbf3;border-radius:8px}
+.foot{margin-top:14px;font-size:14px;color:#4a4f66}
+.lock{padding:14px;display:flex;flex-direction:column;gap:10px}
+.lockhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.lockhead span{font-weight:800;font-size:14px}
+.pads{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:440px;overflow-y:auto;padding:2px 4px 4px 2px}
+.pad{border-radius:12px;background:var(--soft);padding:7px 8px;border-left:7px solid var(--c);display:flex;flex-direction:column;gap:5px}
+.pad .pn{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.pk button{padding:0;min-height:36px;font:400 15px Bungee,sans-serif;border-width:2px;box-shadow:2px 2px 0 var(--ink)}
+.locked{font-weight:800;padding:7px 8px;border-radius:9px;background:var(--ink);color:#fff;font-size:13px;text-align:center}
+.res{font-weight:800;font-size:13px}
+.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}.res.none{color:#6a7090}
+.setup{margin-bottom:18px;padding:18px;display:grid;gap:14px 22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.setup label{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
+.setup textarea,.setup select{font:inherit;font-size:16px;width:100%;padding:8px 10px;border:2.5px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);margin-bottom:8px}
+.setup textarea{min-height:230px;resize:vertical}
+.setup .ck{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:6px}
+.setup .ck input{width:20px;height:20px}
+.hint{font-size:14px;color:#4a4f66;margin:0 0 8px}
+.win h2{font-size:clamp(26px,3.4vw,40px);margin-bottom:6px}
+.pod{display:flex;align-items:flex-end;gap:10px;margin:18px 0;height:170px}
+.pod div{flex:1;border:3px solid var(--ink);border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;padding:8px 4px;color:#fff;font-weight:800;text-align:center;font-size:14px;overflow:hidden}
+.pod div b{font:400 26px Bungee,sans-serif}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.err{color:var(--bad);font-weight:800;font-size:14px;min-height:20px}
+.note{color:#fff;font-size:14px;margin:16px 2px 36px}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}button{transition:none}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>SAT Grand <span>Prix</span></h1>
+  <div class="meta" id="meta">Round 6 · first to the finish wins</div>
+  <div class="hbtns"><button id="csvBtn">Download results</button><button id="setupBtn">Class roster &amp; setup</button><button class="go" id="newBtn">New race</button></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <form class="panel setup" id="setup" hidden>
+    <div><label for="roster">Students, one name per line (2 to 30)</label>
+      <textarea id="roster" spellcheck="false"></textarea>
+      <p class="hint">Paste straight from your class list. Each student gets their own kart, labeled with their initials.</p></div>
+    <div><label for="len">Race length</label><select id="len"><option value="20">Sprint · 20 spaces</option><option value="30" selected>Grand Prix · 30 spaces</option><option value="40">Endurance · 40 spaces</option></select>
+      <label for="tsel">Answer timer</label><select id="tsel"><option value="0">Off</option><option value="60">60 seconds</option><option value="90" selected>90 seconds</option><option value="120">120 seconds</option></select>
+      <label>Question sections</label>
+      <div class="ck"><input type="checkbox" id="c_alg" checked><span>Algebra and quadratics</span></div>
+      <div class="ck"><input type="checkbox" id="c_geo" checked><span>Geometry and trigonometry</span></div>
+      <div class="ck"><input type="checkbox" id="c_data" checked><span>Problem solving and data analysis</span></div></div>
+    <div><button class="go big" type="submit">Start the race</button><div class="err" id="setupErr"></div>
+      <p class="hint">Starting a new race keeps the results of finished races for the download until you clear them.</p>
+      <button type="button" id="clearHist">Clear saved results</button></div>
+  </form>
+
+  <section class="race">
+    <div class="panel track"><div class="fig" id="fig"><svg id="svg" role="img" aria-label="Race track with every student's kart"></svg></div></div>
+    <div class="panel stand"><h2>Standings</h2><div class="list" id="stand"></div><div class="toast" id="toast" aria-live="polite"></div></div>
+  </section>
+
+  <section class="quiz">
+    <div class="panel qcard" id="qcard"></div>
+    <div class="panel lock" id="lock"></div>
+  </section>
+  <p class="note">How to race: everyone works the same question. Each student taps their letter on their own answer pad, and the letter stays hidden until you reveal the answer. Right answers drive forward (Easy 3, Medium 4, Hard 5 spaces). The first student to lock in a right answer gets a +50 pole bonus. Wrong answers spin out back 1 space, and no answer means the kart stays put. Passing a banana box (every 5th space) collects a peel. Dropping it on the kart just ahead pushes that kart back 2 spaces. Spending 200 points on a boost gives +3 spaces. The questions are original SAT-style practice written to match the College Board's math sections, and a calculator is allowed. The race starting on screen is a demo with sample names, so open Class roster &amp; setup to enter your class.</p>
+</div></main>
+
+<script>
+{
+const Q=[
+{c:'alg',d:1,q:'If 3x − 7 = 11, what is the value of 6x − 7?',o:['29','22','36','11'],e:'3x = 18, so x = 6. Then 6(6) − 7 = 29.'},
+{c:'alg',d:1,q:'A line passes through (2, 5) and (6, 13). What is its slope?',o:['2','1/2','4','8'],e:'Slope = (13 − 5) ÷ (6 − 2) = 8 ÷ 4 = 2.'},
+{c:'alg',d:1,q:'If x + y = 10 and x − y = 4, what is the value of x?',o:['7','3','6','14'],e:'Add the equations: 2x = 14, so x = 7.'},
+{c:'alg',d:1,q:'A gym charges a $25 sign-up fee plus $15 per month. Which equation gives the total cost C after m months?',o:['C = 15m + 25','C = 25m + 15','C = 40m','C = 15(m + 25)'],e:'$15 for each month is 15m, and the one-time $25 fee is added once.'},
+{c:'alg',d:1,q:'What is the vertex of the graph of y = 2(x − 3)² + 5?',o:['(3, 5)','(−3, 5)','(3, −5)','(2, 5)'],e:'Vertex form y = a(x − h)² + k has vertex (h, k) = (3, 5).'},
+{c:'alg',d:2,q:'What is the maximum value of y = −(x + 4)² − 1?',o:['−1','4','−4','1'],e:'a = −1 < 0, so the parabola opens down. The vertex is (−4, −1), so the maximum y-value is −1.'},
+{c:'alg',d:2,q:'Which equation shows the graph of y = x² stretched vertically by a factor of 3 and then shifted up 2 units?',o:['y = 3x² + 2','y = (3x)² + 2','y = 3(x + 2)²','y = x² + 5'],e:'Multiplying by a = 3 stretches vertically. Adding 2 outside the square shifts the graph up.'},
+{c:'alg',d:1,q:'If 2(x + 3) = 5x − 9, what is the value of x?',o:['5','3','−5','1'],e:'2x + 6 = 5x − 9, so 15 = 3x and x = 5.'},
+{c:'alg',d:3,q:'For what value of k does the system 3x + ky = 8 and 6x + 10y = 5 have no solution?',o:['5','10','2','20'],e:'No solution means parallel lines: 3/6 = k/10, so k = 5. The constants 8 and 5 do not keep that same ratio, so the lines never meet.'},
+{c:'alg',d:2,q:'Which inequality is equivalent to 4 − 2x > 10?',o:['x < −3','x > −3','x < 3','x > 3'],e:'−2x > 6. Dividing by a negative flips the sign, so x < −3.'},
+{c:'alg',d:3,q:'When y = x² − 6x + 13 is rewritten in vertex form, what is the vertex?',o:['(3, 4)','(−3, 4)','(3, 13)','(6, 13)'],e:'Complete the square: x² − 6x + 9 + 4 = (x − 3)² + 4, so the vertex is (3, 4).'},
+{c:'alg',d:1,q:'If f(x) = 3x − 2 and f(a) = 19, what is the value of a?',o:['7','55','17','19/3'],e:'3a − 2 = 19, so 3a = 21 and a = 7.'},
+{c:'alg',d:2,q:'What is the slope of a line perpendicular to y = (2/3)x + 1?',o:['−3/2','3/2','−2/3','2/3'],e:'Perpendicular slopes are negative reciprocals: the slope of 2/3 becomes −3/2.'},
+{c:'alg',d:3,q:'A parabola has vertex (1, −8) and passes through (3, 0). If its equation is y = a(x − 1)² − 8, what is a?',o:['2','4','1/2','−2'],e:'Substitute (3, 0): 0 = a(2)² − 8, so 4a = 8 and a = 2.'},
+{c:'alg',d:2,q:'What are the x-intercepts of y = (x − 2)² − 9?',o:['x = −1 and x = 5','x = 2 and x = 9','x = −5 and x = 1','x = −3 and x = 3'],e:'(x − 2)² = 9, so x − 2 = ±3, which gives x = 5 or x = −1.'},
+{c:'geo',d:1,q:'A right triangle has legs of length 6 and 8. What is the length of the hypotenuse?',o:['10','14','12','48'],e:'6² + 8² = 36 + 64 = 100, and √100 = 10.'},
+{c:'geo',d:1,q:'What is the area of a circle with radius 5?',o:['25π','10π','5π','50π'],e:'A = πr² = π(5)² = 25π.'},
+{c:'geo',d:2,q:'Two supplementary angles measure 3x° and (2x + 20)°. What is the value of x?',o:['32','40','20','36'],e:'Supplementary angles sum to 180: 5x + 20 = 180, so x = 32.'},
+{c:'geo',d:1,q:'Two angles of a triangle measure 40° and 75°. What is the measure of the third angle?',o:['65°','115°','55°','75°'],e:'180 − 40 − 75 = 65.'},
+{c:'geo',d:2,q:'What are the center and radius of the circle (x − 2)² + (y + 3)² = 49?',o:['Center (2, −3), radius 7','Center (−2, 3), radius 7','Center (2, −3), radius 49','Center (2, 3), radius 7'],e:'(x − h)² + (y − k)² = r² gives h = 2, k = −3, and r = √49 = 7.'},
+{c:'geo',d:2,q:'In right triangle ABC with a right angle at C, sin A = 3/5. What is cos A?',o:['4/5','3/4','5/3','5/4'],e:'Opposite = 3 and hypotenuse = 5, so adjacent = 4 (a 3-4-5 triangle). cos A = 4/5.'},
+{c:'geo',d:1,q:'What is the volume of a rectangular prism measuring 3 by 4 by 5 centimeters?',o:['60 cm³','12 cm³','47 cm³','94 cm³'],e:'V = 3 × 4 × 5 = 60.'},
+{c:'geo',d:2,q:'Two triangles are similar, and a side of 4 in the smaller triangle corresponds to a side of 6 in the larger. The smaller perimeter is 18. What is the larger perimeter?',o:['27','20','24','12'],e:'The scale factor is 6/4 = 1.5, and perimeters scale by the same factor: 18 × 1.5 = 27.'},
+{c:'geo',d:2,q:'A circle has radius 9. What is the length of an arc with a central angle of 60°?',o:['3π','6π','9π','27π'],e:'Arc = (60/360) × 2π(9) = (1/6)(18π) = 3π.'},
+{c:'geo',d:2,q:'If sin(x°) = cos(30°) and 0 < x < 90, what is the value of x?',o:['60','30','45','90'],e:'Sine and cosine of complementary angles are equal: x + 30 = 90, so x = 60.'},
+{c:'geo',d:1,q:'In a 30°-60°-90° triangle, the shortest side is 4. What is the length of the hypotenuse?',o:['8','4√3','4√2','12'],e:'In a 30-60-90 triangle, the hypotenuse is twice the shortest leg: 2 × 4 = 8.'},
+{c:'geo',d:2,q:'What is the volume of a cylinder with radius 3 and height 10?',o:['90π','30π','60π','300π'],e:'V = πr²h = π(9)(10) = 90π.'},
+{c:'geo',d:3,q:'What is the radius of the circle x² + y² − 6x + 4y = 12?',o:['5','√12','25','3'],e:'Complete the square: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25, so r = 5.'},
+{c:'geo',d:1,q:'What is the area of a triangle with base 12 and height 7?',o:['42','84','19','38'],e:'A = ½ × 12 × 7 = 42.'},
+{c:'geo',d:3,q:'A square has a diagonal of length 10. What is its area?',o:['50','100','25','40'],e:'side = 10/√2, so area = (10/√2)² = 100/2 = 50.'},
+{c:'data',d:1,q:'A $40 shirt is on sale for 25% off. What is the sale price?',o:['$30','$10','$35','$15'],e:'25% of 40 is 10, and 40 − 10 = 30.'},
+{c:'data',d:1,q:'What is the mean of 4, 7, 10, 13, and 16?',o:['10','50','12','9'],e:'Sum = 50, and 50 ÷ 5 = 10.'},
+{c:'data',d:2,q:'What is the median of 3, 9, 4, 7, 12, 8?',o:['7.5','7','8','7.2'],e:'In order: 3, 4, 7, 8, 9, 12. The middle two values are 7 and 8, so the median is 7.5.'},
+{c:'data',d:1,q:'12 of 30 students prefer soccer. What percent is that?',o:['40%','12%','36%','25%'],e:'12 ÷ 30 = 0.4 = 40%.'},
+{c:'data',d:1,q:'A car travels 150 miles in 2.5 hours. At the same rate, how far does it travel in 4 hours?',o:['240 miles','200 miles','375 miles','160 miles'],e:'Rate = 150 ÷ 2.5 = 60 mph, and 60 × 4 = 240.'},
+{c:'data',d:2,q:'A price rises 20% and then the new price falls 20%. Overall, the final price is',o:['4% less than the original','the same as the original','4% more than the original','20% less than the original'],e:'1.20 × 0.80 = 0.96, which is a 4% decrease.'},
+{c:'data',d:2,q:'In a random sample of 200 students from a school of 1,500, 48 bike to school. What is the best estimate of the number of students at the school who bike?',o:['360','48','240','300'],e:'48/200 = 24%, and 24% of 1,500 = 360.'},
+{c:'data',d:2,q:'A poll estimates 45% support with a margin of error of 3 percentage points. Which range is plausible for the true support?',o:['42% to 48%','45% to 48%','40% to 50%','43.5% to 46.5%'],e:'Estimate ± margin: 45 − 3 = 42 and 45 + 3 = 48.'},
+{c:'data',d:1,q:'A bag holds 5 red, 3 blue, and 2 green marbles. What is the probability of drawing a marble that is NOT red?',o:['1/2','1/5','3/10','2/5'],e:'5 of the 10 marbles are not red, so the probability is 5/10 = 1/2.'},
+{c:'data',d:2,q:'The value 100 is added to the data set {10, 12, 13, 15}. Which statement is true?',o:['The mean increases more than the median','The median increases more than the mean','Both stay the same','The mean decreases'],e:'The mean jumps from 12.5 to 30, while the median only moves from 12.5 to 13. Outliers pull the mean.'},
+{c:'data',d:3,q:'An object moves at 3 feet per second. What is its speed in inches per minute?',o:['2,160','180','36','720'],e:'3 ft/s × 12 in/ft × 60 s/min = 2,160 in/min.'},
+{c:'data',d:2,q:'A population of 800 bacteria doubles every 3 hours. How many bacteria are there after 9 hours?',o:['6,400','2,400','3,200','7,200'],e:'9 hours is 3 doublings: 800 × 2³ = 6,400.'},
+{c:'data',d:2,q:'A line of best fit y = 2.5x + 30 predicts test score y from hours studied x. What does 2.5 mean?',o:['Each extra hour studied predicts about 2.5 more points','A student who doesn’t study scores 2.5','Students study about 2.5 hours','Scores rise 30 points per hour'],e:'The slope is the predicted change in y for each 1-unit increase in x.'},
+{c:'data',d:1,q:'A recipe uses 3 cups of flour for every 2 cups of sugar. How much sugar goes with 12 cups of flour?',o:['8 cups','6 cups','18 cups','11 cups'],e:'12 is 4 × 3, so use 4 × 2 = 8 cups of sugar.'},
+{c:'data',d:2,q:'Which data set has the greatest standard deviation?',o:['{1, 10, 19}','{5, 10, 15}','{9, 10, 11}','{10, 10, 10}'],e:'All four sets have a mean of 10. The values in {1, 10, 19} sit farthest from the mean, so its spread is greatest.'}
+];
+const COLORS=['#ff3b4e','#2563ff','#19b35a','#9b4dff','#ff8a00','#e0389b','#00a3b5','#7a5230','#5b6b00','#3a3a9e'];
+const SAMPLE=['Ava M.','Ben T.','Carlos R.','Dani K.','Eli W.','Fatima S.','Gabe L.','Hannah P.','Isaac N.','Jade C.','Kai O.','Lena V.'];
+const MOVE=[0,3,4,5],PTS=[0,100,150,200],COST=200,BOX=5,HIT=2;
+const CAT={alg:'Algebra',geo:'Geometry & Trig',data:'Problem Solving & Data'};
+const DIFF=['','Easy','Medium','Hard'],LET='ABCD';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const initials=n=>{const p=n.trim().split(/\s+/);return ((p[0]||'?')[0]+(p.length>1?p[p.length-1][0]:(p[0][1]||''))).toUpperCase()};
+const ordn=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+let S,raf=0,geo=null;const disp=[],spin=[],flame=[];
+
+/* ---------- state ---------- */
+function deck(){let d=Q.map((q,i)=>i).filter(i=>S.cats[Q[i].c]);if(!d.length)d=Q.map((q,i)=>i);return shuffle(d)}
+function racer(name,i){return {name,ini:initials(name),color:COLORS[i%COLORS.length],pos:0,pts:0,peels:0,right:0,wrong:0,none:0,sec:{alg:[0,0],geo:[0,0],data:[0,0]}}}
+function fresh(names,len,timer,cats,hist){
+  S={kids:names.map(racer),len,timer,cats,round:0,deck:[],phase:'question',picks:{},lockN:0,res:{},msg:'',started:Date.now(),hist:hist||[],raceNo:(hist||[]).reduce((m,h)=>Math.max(m,h.race),0)+1,saved:false,demo:false};
+  S.deck=deck();next();
+}
+function demo(){
+  fresh(SAMPLE,30,90,{alg:true,geo:true,data:true},[]);S.demo=true;
+  const pos=[13,9,16,6,11,14,4,10,8,12,7,15],pts=[850,600,950,400,700,900,250,650,500,750,450,900];
+  S.kids.forEach((k,i)=>{k.pos=pos[i];k.pts=pts[i];k.peels=i%4===0?1:0;k.right=Math.round(pts[i]/150);k.wrong=6-Math.min(5,k.right);k.sec.alg=[Math.ceil(k.right/2),4];k.sec.geo=[Math.floor(k.right/2),2]});
+  S.round=6;S.qi=4;S.ord=[2,0,3,1];S.picks={2:{k:1,n:1},5:{k:0,n:2},0:{k:1,n:3}};S.lockN=3;S.left=58;
+  S.msg='Dani K. grabbed a banana peel at space 15.';
+}
+function next(){if(!S.deck.length)S.deck=deck();S.qi=S.deck.pop();S.ord=shuffle([0,1,2,3]);S.picks={};S.lockN=0;S.res={};S.phase='question';S.left=S.timer;S.paused=false;S.round++}
+function advance(i,n){const k=S.kids[i],a=k.pos,b=Math.min(S.len,a+n);let got=0;for(let s=a+1;s<=b;s++)if(s%BOX===0&&s<S.len)got++;k.peels+=got;k.pos=b;return got}
+function ranked(){return S.kids.map((k,i)=>({k,i})).sort((a,b)=>b.k.pos-a.k.pos||b.k.pts-a.k.pts||a.k.name.localeCompare(b.k.name))}
+function checkDone(){if(S.kids.some(k=>k.pos>=S.len)){S.phase='done';archive()}}
+function archive(){if(S.saved||S.demo)return;S.saved=true;const rk=ranked();
+  rk.forEach(({k},p)=>S.hist.push({race:S.raceNo,date:S.started,name:k.name,place:p+1,of:S.kids.length,pos:k.pos,len:S.len,pts:k.pts,right:k.right,wrong:k.wrong,none:k.none,sec:k.sec}));save()}
+function reveal(){
+  if(S.phase!=='question')return;const q=Q[S.qi];S.phase='reveal';
+  let first=null;Object.entries(S.picks).forEach(([i,p])=>{if(S.ord[p.k]===0&&(!first||p.n<first.n))first={i:+i,n:p.n}});
+  S.kids.forEach((k,i)=>{const p=S.picks[i];
+    if(!p){k.none++;S.res[i]={ok:null,txt:'No answer'};return}
+    k.sec[q.c][1]++;
+    if(S.ord[p.k]===0){const bonus=first&&first.i===i?50:0,got=advance(i,MOVE[q.d]);k.pts+=PTS[q.d]+bonus;k.right++;k.sec[q.c][0]++;
+      S.res[i]={ok:true,txt:`${LET[p.k]} · +${MOVE[q.d]}${bonus?' · pole':''}${got?' · peel':''}`}}
+    else{k.pos=Math.max(0,k.pos-1);k.wrong++;spin[i]=360;S.res[i]={ok:false,txt:`${LET[p.k]} · spun out`}}});
+  const ok=S.kids.filter((k,i)=>S.res[i].ok).length;
+  S.msg=`${ok} of ${S.kids.length} got it right.${first?' Pole bonus: '+S.kids[first.i].name+'.':''}`;
+  checkDone();save();render();kick();
+}
+function boost(i){const k=S.kids[i];if(S.phase==='done'||k.pts<COST)return;k.pts-=COST;const got=advance(i,3);flame[i]=70;S.msg=`${k.name} hit the boost: +3 spaces${got?' and a peel':''}!`;checkDone();save();render();kick()}
+function peel(i){const k=S.kids[i];if(S.phase==='done'||k.peels<1)return;
+  const o=S.kids.map((x,j)=>({x,j})).filter(z=>z.j!==i);let t=o.filter(z=>z.x.pos>k.pos).sort((a,b)=>a.x.pos-b.x.pos)[0]||o.sort((a,b)=>b.x.pos-a.x.pos)[0];if(!t)return;
+  k.peels--;t.x.pos=Math.max(0,t.x.pos-HIT);spin[t.j]=720;S.msg=`${k.name} dropped a peel. ${t.x.name} slides back 2!`;save();render();kick()}
+function save(){try{if(!S.demo)localStorage.setItem('gp-proj',JSON.stringify(S))}catch(e){}}
+
+/* ---------- track ---------- */
+const fig=$('fig'),svg=$('svg');
+function kartSVG(k,i){return `<g id="k${i}"><g><path class="fl" d="M-17,-5 L-34,0 L-17,5Z" fill="#ffb000" stroke="#ff5a00" stroke-width="2" opacity="0"/>
+<rect x="-14" y="-14" width="9" height="6" rx="2" fill="#15131f"/><rect x="6" y="-14" width="9" height="6" rx="2" fill="#15131f"/><rect x="-14" y="8" width="9" height="6" rx="2" fill="#15131f"/><rect x="6" y="8" width="9" height="6" rx="2" fill="#15131f"/>
+<path d="M-17,-9 H6 Q18,-9 19,0 Q18,9 6,9 H-17 Q-20,0 -17,-9Z" fill="${k.color}" stroke="#15131f" stroke-width="2.5"/><rect x="-19" y="-7" width="4" height="14" rx="1.5" fill="#15131f"/>
+<circle cx="-4" cy="0" r="6.5" fill="#fff" stroke="#15131f" stroke-width="2.5"/><rect x="-1" y="-3.5" width="4" height="7" rx="1.8" fill="#15131f"/></g>
+<rect x="-14" y="-34" width="28" height="18" rx="9" fill="#fff" stroke="#15131f" stroke-width="2.5"/><text x="0" y="-20.5" text-anchor="middle" font-family="Bungee,sans-serif" font-size="11" fill="#15131f">${esc(k.ini)}</text></g>`}
+function drawTrack(){
+  const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+  const m=Math.max(34,Math.min(W,H)*0.11);let r=(H-2*m)/2;if(W-2*m<2*r+40)r=(W-2*m-40)/2;
+  const cy=H/2,y0=cy-r,y1=cy+r,x0=m,x1=W-m,tw=Math.max(48,Math.min(86,r*0.68));
+  const d=`M${x0+r},${y0}H${x1-r}A${r},${r} 0 0 1 ${x1-r},${y1}H${x0+r}A${r},${r} 0 0 1 ${x0+r},${y0}Z`;
+  let s=1;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  let trees='';for(let k=0;k<26;k++){const x=rnd()*W,y=rnd()*H;if(x>x0-tw&&x<x1+tw&&y>y0-tw&&y<y1+tw)continue;const rr=8+rnd()*10;trees+=`<circle cx="${x+3}" cy="${y+4}" r="${rr}" fill="#1f7a3a" opacity=".5"/><circle cx="${x}" cy="${y}" r="${rr}" fill="#2a9a4a" stroke="#15131f" stroke-width="2"/><circle cx="${x-rr*.3}" cy="${y-rr*.3}" r="${rr*.35}" fill="#5fd17a"/>`}
+  const gw=Math.min(x1-x0-2*r+r*0.9,(x1-x0)-tw*2.6),gh=Math.min(56,r*0.6);
+  const stand=gw>120?`<g transform="translate(${W/2},${cy})"><rect x="${-gw/2+4}" y="${-gh/2+5}" width="${gw}" height="${gh}" rx="10" fill="#15131f" opacity=".35"/><rect x="${-gw/2}" y="${-gh/2}" width="${gw}" height="${gh}" rx="10" fill="#ffd23f" stroke="#15131f" stroke-width="3"/><text y="${gh*0.14}" text-anchor="middle" font-family="Bungee,sans-serif" font-size="${Math.min(26,gw/11)}" fill="#15131f">SAT GRAND PRIX</text></g>`:'';
+  svg.innerHTML=`<defs><pattern id="mow" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#3dbb5a"/><rect width="20" height="40" fill="#46c663"/></pattern>
+<pattern id="chk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#15131f"/><rect x="4" y="4" width="4" height="4" fill="#15131f"/></pattern>
+<symbol id="peel" viewBox="-12 -12 24 24" overflow="visible"><ellipse cx="-5" cy="3" rx="3.4" ry="7.5" transform="rotate(-35 -5 3)" fill="#ffd23f" stroke="#15131f" stroke-width="1.8"/><ellipse cx="5" cy="3" rx="3.4" ry="7.5" transform="rotate(35 5 3)" fill="#ffd23f" stroke="#15131f" stroke-width="1.8"/><ellipse cx="0" cy="1" rx="3.6" ry="8" fill="#ffe680" stroke="#15131f" stroke-width="1.8"/><rect x="-1.6" y="-11" width="3.2" height="5" rx="1" fill="#7a4b12" stroke="#15131f" stroke-width="1.2"/></symbol></defs>
+<rect width="${W}" height="${H}" fill="url(#mow)"/>${trees}
+<path d="${d}" fill="#46c663" stroke="#fff" stroke-width="${tw+14}"/><path d="${d}" fill="none" stroke="#ff3b4e" stroke-width="${tw+14}" stroke-dasharray="14 14"/>
+<path d="${d}" fill="none" stroke="#3a3a4c" stroke-width="${tw}"/><path d="${d}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="10 14"/>
+<path id="tp" d="${d}" fill="none"/>${stand}<g id="marks"></g>
+<rect x="${x0+r-7}" y="${y0-tw/2}" width="14" height="${tw}" fill="url(#chk)" stroke="#15131f" stroke-width="2"/>
+<text x="${x0+r}" y="${y0-tw/2-12}" text-anchor="middle" font-family="Bungee,sans-serif" font-size="14" fill="#fff" stroke="#15131f" stroke-width="4" paint-order="stroke">FINISH</text>
+<g>${S.kids.map(kartSVG).join('')}</g>`;
+  const path=$('tp'),lanes=Math.min(5,S.kids.length);geo={path,L:path.getTotalLength(),tw,lanes,lane:tw/(lanes+0.6)};
+  let mk='';for(let k=1;k<S.len;k++){const [p,nx,ny]=pt(k/S.len*geo.L),o=tw/2;
+    mk+=`<line x1="${p.x+nx*o}" y1="${p.y+ny*o}" x2="${p.x+nx*(o-7)}" y2="${p.y+ny*(o-7)}" stroke="#fff" stroke-width="2" opacity=".8"/><line x1="${p.x-nx*o}" y1="${p.y-ny*o}" x2="${p.x-nx*(o-7)}" y2="${p.y-ny*(o-7)}" stroke="#fff" stroke-width="2" opacity=".8"/>`;
+    if(k%BOX===0){const z=Math.min(30,tw*0.42);mk+=`<rect x="${p.x-z/2-3}" y="${p.y-z/2-3}" width="${z+6}" height="${z+6}" rx="6" fill="#fff" fill-opacity=".85" stroke="#15131f" stroke-width="2" transform="rotate(12 ${p.x} ${p.y})"/><use href="#peel" x="${p.x-z/2}" y="${p.y-z/2}" width="${z}" height="${z}"/>`}}
+  $('marks').innerHTML=mk;
+  S.kids.forEach((k,i)=>{if(disp[i]==null)disp[i]=k.pos;place(i)});
+}
+function pt(s){const {path,L}=geo;s=((s%L)+L)%L;const a=path.getPointAtLength(s),b=path.getPointAtLength((s+1)%L);const dx=b.x-a.x,dy=b.y-a.y,h=Math.hypot(dx,dy)||1;return [a,-dy/h,dx/h,Math.atan2(dy,dx)*180/Math.PI]}
+function place(i){
+  if(!geo)return;const g=$('k'+i);if(!g)return;
+  const n=S.kids.length,sc=Math.max(.55,Math.min(1,geo.tw/(n>10?95:72)));
+  const lane=i%geo.lanes,row=Math.floor(i/geo.lanes);
+  const s=disp[i]/S.len*geo.L-row*46*sc;
+  const [p,nx,ny,ang]=pt(s),off=(lane-(geo.lanes-1)/2)*geo.lane;
+  g.setAttribute('transform',`translate(${p.x+nx*off},${p.y+ny*off}) scale(${sc})`);
+  g.firstElementChild.setAttribute('transform',`rotate(${ang+(spin[i]||0)})`);
+  g.querySelector('.fl').setAttribute('opacity',flame[i]>0?1:0);
+}
+function tick(){let busy=false;
+  S.kids.forEach((k,i)=>{if(disp[i]==null)disp[i]=k.pos;const dl=k.pos-disp[i];
+    if(reduce){disp[i]=k.pos;spin[i]=0;flame[i]=0}
+    else if(Math.abs(dl)>0.02){let v=dl*0.06;if(Math.abs(v)<0.03)v=Math.sign(dl)*0.03;if(Math.abs(v)>Math.abs(dl))v=dl;disp[i]+=v;busy=true}else disp[i]=k.pos;
+    if(spin[i]>0){spin[i]=Math.max(0,spin[i]-14);busy=true}if(flame[i]>0){flame[i]--;busy=true}place(i)});
+  raf=busy?requestAnimationFrame(tick):0}
+function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+const ro=new ResizeObserver(()=>drawTrack());ro.observe(fig);
+
+/* ---------- panels ---------- */
+function render(){
+  const done=S.phase==='done';
+  $('meta').textContent=done?'Checkered flag!':`Race ${S.raceNo} · Round ${S.round} · ${S.kids.length} racers · ${S.len} spaces`;
+  $('stand').innerHTML=ranked().map(({k,i},r)=>`<div class="row"><div class="badge" style="background:${k.color}">${r+1}</div>
+<span class="nm">${esc(k.name)}</span><small>${k.pos}/${S.len} · ${k.pts} pts</small>
+<div class="bar"><i style="width:${k.pos/S.len*100}%;background:${k.color}"></i></div>
+<div class="acts"><button data-act="boost" data-t="${i}" ${done||k.pts<COST?'disabled':''} title="Spend ${COST} points for +3 spaces">Boost</button><button data-act="peel" data-t="${i}" ${done||!k.peels?'disabled':''} title="Push the kart ahead back 2">Peel${k.peels?' ×'+k.peels:''}</button></div></div>`).join('');
+  $('toast').textContent=S.msg||'';
+  if(done){renderWin();return}
+  const q=Q[S.qi],rev=S.phase==='reveal',counts=[0,0,0,0];Object.values(S.picks).forEach(p=>counts[p.k]++);
+  const nLocked=Object.keys(S.picks).length;
+  $('qcard').innerHTML=`<div class="chips"><span class="chip">${CAT[q.c]}</span><span class="chip d${q.d}">${DIFF[q.d]} · ${MOVE[q.d]} spaces</span>
+${S.timer&&!rev?`<button class="timer ${S.left<=10?'low':''}" data-act="pause" aria-label="Pause or resume timer">${S.paused?'Paused':fmt(S.left)}</button>`:''}</div>
+<div class="qtext">${esc(q.q)}</div>
+<div class="opts">${S.ord.map((oi,k)=>`<div class="opt ${rev?(oi===0?'right':'dim'):''}"><b>${LET[k]}</b><span>${esc(q.o[oi])}</span>${rev&&counts[k]?`<em>${counts[k]}</em>`:''}</div>`).join('')}</div>
+${rev?`<div class="why"><strong>Answer ${LET[S.ord.indexOf(0)]}.</strong> ${esc(q.e)}</div>`:`<div class="foot">Work it out, then tap your letter on your answer pad. Answers stay hidden until the reveal.</div>`}
+<div style="margin-top:16px">${rev?`<button class="go big" data-act="next">Next question</button>`:`<button class="go big" data-act="reveal">Reveal answer (${nLocked}/${S.kids.length} locked)</button>`}</div>`;
+  $('lock').innerHTML=`<div class="lockhead"><h2>${rev?'Results':'Answer pads'}</h2><span>${rev?esc(S.msg):`${S.kids.length-nLocked} still working`}</span></div>
+<div class="pads">${S.kids.map((k,i)=>{const p=S.picks[i],r=S.res[i];
+  return `<div class="pad" style="--c:${k.color}"><span class="pn">${esc(k.name)}</span>${rev?`<span class="res ${r.ok?'ok':r.ok===false?'bad':'none'}">${esc(r.txt)}</span>`:p?`<span class="locked">Locked #${p.n}</span>`:`<span class="pk">${[0,1,2,3].map(x=>`<button data-act="pick" data-t="${i}" data-k="${x}" aria-label="${esc(k.name)} picks ${LET[x]}">${LET[x]}</button>`).join('')}</span>`}</div>`}).join('')}</div>`;
+}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function renderWin(){
+  const r=ranked(),w=r[0].k,top=r.slice(0,3),order=top.length>=3?[top[1],top[0],top[2]]:top,h=[100,72,52];
+  $('qcard').innerHTML=`<div class="win"><h2>${esc(w.name)} wins!</h2><p style="margin:0">Crossed the line with ${w.pts} points after ${S.round} rounds.</p>
+<div class="pod">${order.map(x=>{const p=r.indexOf(x);return `<div style="height:${h[p]}%;background:${x.k.color}"><b>${p+1}</b>${esc(x.k.name)}<br>${x.k.pts} pts</div>`}).join('')}</div>
+<div class="btnrow"><button class="go" data-act="again">Race again</button><button data-act="csv">Download results</button></div></div>`;
+  $('lock').innerHTML=`<div class="lockhead"><h2>Final order</h2><span>${S.kids.length} racers</span></div><div class="pads">${r.map(({k},p)=>`<div class="pad" style="--c:${k.color}"><span class="pn">${ordn(p+1)} · ${esc(k.name)}</span><span class="res">${k.right}/${k.right+k.wrong+k.none} right · ${k.pts} pts</span></div>`).join('')}</div>`;
+}
+
+/* ---------- results download ---------- */
+const pct=(a,b)=>b?Math.round(a/b*100):'';
+const csvq=v=>{const t=String(v??'');return /[",\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+async function download(){
+  const cur=ranked().map(({k},p)=>({race:S.raceNo,date:S.started,name:k.name,place:p+1,of:S.kids.length,pos:k.pos,len:S.len,pts:k.pts,right:k.right,wrong:k.wrong,none:k.none,sec:k.sec,live:true}));
+  const rows=S.demo?cur:[...S.hist,...(S.saved?[]:cur)];
+  const head=['Student','Race','Date','Status','Place','Racers','Spaces','Race length','Points','Questions','Correct','Wrong','No answer','Accuracy %','Algebra %','Geometry %','Data %'];
+  const lines=[head,...rows.map(e=>{const asked=e.right+e.wrong+e.none;return [e.name,e.race,new Date(e.date).toLocaleDateString(),e.live?'In progress':'Finished',e.place,e.of,e.pos,e.len,e.pts,asked,e.right,e.wrong,e.none,pct(e.right,asked),pct(e.sec.alg[0],e.sec.alg[1]),pct(e.sec.geo[0],e.sec.geo[1]),pct(e.sec.data[0],e.sec.data[1])]})];
+  const data=lines.map(l=>l.map(csvq).join(',')).join('\r\n'),name='SAT Grand Prix results '+new Date().toISOString().slice(0,10)+'.csv';
+  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;if(!dl)throw 0;await dl.save({filename:name,data});S.msg='Results file ready. It opens in Google Sheets or Excel.'}
+  catch(e){if(!(e&&(e.code==='cancelled'||e.code==='dismissed')))S.msg='This view could not save the file. Open the page in a browser on a computer and try again.'}
+  render();
+}
+
+/* ---------- setup ---------- */
+function fillSetup(){$('roster').value=S.demo?'':S.kids.map(k=>k.name).join('\n');$('len').value=S.len;$('tsel').value=S.timer;['alg','geo','data'].forEach(c=>$('c_'+c).checked=!!S.cats[c]);$('setupErr').textContent=''}
+function restart(names,len,timer,cats){disp.length=0;spin.length=0;flame.length=0;fresh(names,len,timer,cats,S.demo?[]:S.hist);S.msg='Engines on. Green flag!';save();drawTrack();render()}
+$('setupBtn').onclick=()=>{const f=$('setup');f.hidden=!f.hidden;if(!f.hidden){fillSetup();$('roster').focus()}};
+$('setup').addEventListener('submit',e=>{e.preventDefault();
+  const names=[...new Set($('roster').value.split(/\n|,|\t/).map(x=>x.trim().slice(0,30)).filter(Boolean))];
+  if(names.length<2){$('setupErr').textContent='Add at least 2 students, one name per line.';return}
+  if(names.length>30){$('setupErr').textContent=`That's ${names.length} names. The track holds 30, so split the class into two races.`;return}
+  const cats={};['alg','geo','data'].forEach(c=>cats[c]=$('c_'+c).checked);if(!cats.alg&&!cats.geo&&!cats.data)cats.alg=cats.geo=cats.data=true;
+  restart(names,+$('len').value,+$('tsel').value,cats);$('setup').hidden=true});
+$('clearHist').onclick=()=>{S.hist=[];S.raceNo=1;save();$('setupErr').textContent='Saved results cleared.'};
+$('newBtn').onclick=()=>{if(S.demo){$('setupBtn').click();return}restart(S.kids.map(k=>k.name),S.len,S.timer,S.cats)};
+$('csvBtn').onclick=download;
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.t;
+  if(a==='pick'&&S.phase==='question'&&!S.picks[i]){S.picks[i]={k:+b.dataset.k,n:++S.lockN};render()}
+  else if(a==='reveal')reveal();else if(a==='next'){next();S.msg='';save();render()}
+  else if(a==='boost')boost(i);else if(a==='peel')peel(i);
+  else if(a==='pause'){S.paused=!S.paused;render()}
+  else if(a==='again')$('newBtn').click();else if(a==='csv')download()});
+setInterval(()=>{if(S&&S.phase==='question'&&S.timer&&!S.paused){S.left--;if(S.left<=0)reveal();else{const t=document.querySelector('.timer');if(t){t.textContent=fmt(S.left);t.classList.toggle('low',S.left<=10)}}}},1000);
+
+function start(d){
+  S=d&&d.kids&&d.kids.length?d:null;
+  if(!S){try{const s=JSON.parse(localStorage.getItem('gp-proj')||'null');if(s&&s.kids&&s.kids.length)S=s}catch(e){}}
+  if(!S)demo();drawTrack();render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
